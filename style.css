@@ -6,7 +6,7 @@ a:focus-visible{outline:3px solid var(--teal);outline-offset:6px}
 header,footer,nav,.brand{display:flex;align-items:center;justify-content:space-between}
 header{padding:24px 0;border-bottom:1px solid var(--rule)}
 .brand{font-weight:650;gap:12px;letter-spacing:-.03em;font-size:20px}
-.brand svg,em,small,.back,strong{color:var(--teal)}
+em,small,.back,strong{color:var(--teal)}
 nav{gap:clamp(18px,3vw,46px);font-weight:500;font-size:15px}
 nav a:hover,[aria-current],.back:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--teal)}
 .intro{margin:clamp(44px,6vw,88px) 0 44px}
@@ -15,13 +15,13 @@ h1{font-size:clamp(50px,9vw,122px)}
 h2{font-size:clamp(34px,4.2vw,61px);margin:22px 0 16px}
 p{color:var(--muted);margin:0}
 .intro p{font-size:clamp(17px,1.7vw,23px);margin-top:14px}
-.feature{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:stretch;background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.feature{position:relative;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);align-items:stretch;background:white;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 .project-diagram{display:block;width:100%;height:auto;align-self:center;padding:0 0 0 clamp(12px,2vw,28px)}
 .description{padding:clamp(26px,3.5vw,55px);align-self:center}
 small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
-strong,.back{display:inline-block;margin-top:30px;font-size:16px;font-weight:600}
-strong span{margin-left:6px;display:inline-block;transition:transform .2s}
-.feature:hover strong span{transform:translateX(5px)}
+.back{display:inline-block;margin-top:30px;font-size:16px;font-weight:600}
+.open-project span{margin-left:6px;display:inline-block;transition:transform .2s}
+.feature:hover .open-project span{transform:translateX(5px)}
 .feature:hover{border-color:var(--teal)}
 article{max-width:800px;margin:clamp(50px,8vw,108px) auto}
 article h1{font-size:clamp(46px,6.6vw,84px);margin:22px 0 35px}
@@ -44,4 +44,27 @@ footer{margin-top:clamp(52px,7vw,95px);border-top:1px solid var(--rule);padding:
   footer{font-size:12px}
 }
 @media(max-width:440px){nav{width:100%}}
-@media(prefers-reduced-motion:reduce){strong span{transition:none}}
+@media(prefers-reduced-motion:reduce){.open-project span{transition:none}}
+
+.brand img{width:104px;height:auto;display:block;mix-blend-mode:multiply}
+.release-date{margin-top:6px;color:var(--muted);font-size:15px}
+.project-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin-top:28px}
+.project-links a{color:var(--teal);font-weight:600;font-size:16px}
+.project-links a:hover,.paper p a{text-decoration:underline;text-underline-offset:4px}
+.open-project::after{content:"";position:absolute;inset:0}
+.project-links a:not(.open-project){position:relative;z-index:1}
+.paper{max-width:866px;margin:clamp(24px,3vw,40px) auto 64px}
+.paper h1{font-size:clamp(31px,4vw,46px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px}
+.paper h2{font:600 20px/1.3 system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 7px}
+.paper p{margin:0;font-size:17px;line-height:1.5}
+.paper .byline{font-weight:600;font-size:19px;color:var(--ink)}
+.paper .affiliation,.paper .paper-date{font-size:15px;margin-top:3px}
+.paper .paper-date,.paper p a{color:var(--teal)}
+.paper .abstract{font:19px/1.45 Georgia,serif;color:var(--ink)}
+#cite{border-top:1px solid var(--rule);margin-top:32px;padding-top:6px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .brand img{width:82px}
+  .project-links{gap:10px 16px}
+  .paper .abstract{font-size:18px}
+}
+@media(max-width:540px){nav{width:100%}}

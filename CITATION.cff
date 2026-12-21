@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "For the vortex drag preprint, use the citation below. Each project links to its own citation."
+title: "Vibe Physics"
+authors:
+  - family-names: Lin
+    given-names: Shi-Zeng
+url: "https://szlinai.github.io/vibe-physics/"
+repository-code: "https://github.com/szlinAI/vibe-physics"
+preferred-citation:
+  type: unpublished
+  title: "Vison-mediated vortex drag as an electrical probe of quantum spin liquids"
+  authors:
+    - family-names: Lin
+      given-names: Shi-Zeng
+  year: 2026
+  month: 12
+  date-released: 2026-12-20
+  notes: "Preprint, Vibe Physics, December 20, 2026"
+  url: "https://szlinai.github.io/vibe-physics/papers/QSLVortexDrag/paper.html"

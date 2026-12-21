@@ -1,0 +1,10 @@
+TY  - UNPB
+AU  - Lin, Shi-Zeng
+TI  - Vison-mediated vortex drag as an electrical probe of quantum spin liquids
+PY  - 2026
+DA  - 2026/12/20
+M3  - Preprint
+UR  - https://szlinai.github.io/vibe-physics/papers/QSLVortexDrag/paper.html
+L1  - https://szlinai.github.io/vibe-physics/papers/QSLVortexDrag/manuscript.pdf
+AB  - We propose to probe a quantum spin liquid by measuring the voltage induced in one superconducting strip by vortex motion in another strip on the same spin liquid. A vortex leaving the strip can either deposit a vison in the spin liquid or annihilate a vison already present. The two processes contribute with opposite signs to the vison current. When their equilibrium rates for a given direction of vortex motion are equal, the dc drag vanishes. In our mean-field solutions for a metal coupled by Kondo exchange to a Kitaev or a paired chiral spin liquid, the metal becomes superconducting. The phase of the pair potential can unwind while the gauge flux remains under the metal. We estimate the thermal and quantum rates along specific paths for flux transfer across the edge of the metal and calculate the decay of the excess flux density. For identical strips we find that cutting the spin liquid midway between them changes the local impedance by the drag impedance if the cut reflects the flux. For eight pairs of strips in series driven by 5 nA at 1 kHz, we estimate in-phase voltages of 2.3 nV for the Kitaev model at a separation of 10 nm and 4.4 nV for the chiral model at 20 nm. The estimates assume mobile vortices and a correlation between a phase slip across a strip and the change of flux in the exposed spin liquid.
+ER  -
