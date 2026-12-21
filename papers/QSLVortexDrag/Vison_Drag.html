@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A current in one superconducting strip can induce a voltage in a second strip through the motion of visons in a quantum spin liquid. An animated explanation by Shi-Zeng Lin.">
+<title>Vison-mediated vortex drag · Shi-Zeng Lin</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#050e1b;color:#f1f8ff;--accent:#42f3ce;--faint:#abc3d4;--track:#32485e;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;--bar:58px;--cc:0px}
+html,body{overflow:clip}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh}
+#player{background:#050e1b;width:min(100%,calc((100vh - var(--bar) - var(--cc))*16/9));width:min(100%,calc((100dvh - var(--bar) - var(--cc))*16/9));outline:0}
+#player:fullscreen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;background:#050e1b}
+#player:fullscreen canvas{max-width:calc((100dvh - var(--bar) - var(--cc))*16/9)}
+#player:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+#caption,.sr{margin:0;top:0;left:0;width:1px;height:1px;position:absolute;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#bar{width:100%;max-width:1920px;height:var(--bar);position:relative;display:flex;gap:12px;align-items:center;padding:9px 2.5% 3px}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{height:38px;border:0;background:none;min-width:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:5px}
+:is(button,select):hover{background:#162b3d;color:var(--accent)}
+:is(button,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#play{color:var(--accent)}#play svg{stroke:none;fill:currentColor}
+#clock{color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+#clock strong{font-weight:550;color:#f1f8ff}
+#seek{position:absolute;appearance:none;-webkit-appearance:none;width:95%;left:2.5%;height:14px;top:-4px;margin:0;background:linear-gradient(90deg,var(--accent) 0 var(--pos),var(--track) var(--pos) 100%) center / 100% 3px no-repeat;touch-action:none;--pos:0%}
+#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:var(--accent);border-radius:50%;border:1px solid #081321}
+#seek::-moz-range-thumb{width:12px;height:12px;background:var(--accent);border-radius:50%;border:1px solid #081321}
+#scenePicker{display:flex;align-items:center;position:relative;max-width:45%;min-width:42px}
+#scenePicker svg{position:absolute;pointer-events:none;right:7px;width:14px;color:var(--faint)}
+#scene{appearance:none;-webkit-appearance:none;min-width:0;width:100%;text-overflow:ellipsis;white-space:nowrap;padding:0 27px 0 9px}
+option{background:#0e2235;color:white}
+#mode{margin-left:auto;padding:0 9px;font-size:13px;color:var(--accent);white-space:nowrap}
+#mode svg{width:17px}#mode[aria-pressed=true]{color:#061421;background:var(--accent)}
+@media(max-width:630px){
+ :root{--cc:94px}
+ #bar{gap:3px;font-size:12px;padding-inline:1.5%}
+ #clock{font-size:11px}#mode{font-size:12px;padding:0 6px}#mode svg{display:none}
+ #scenePicker{max-width:38%}
+ #caption{position:static;clip-path:none;width:100%;max-width:600px;white-space:normal;display:grid;align-items:center;padding:3px 4% 9px;text-align:center;font-size:clamp(13px,3.45vw,16px);line-height:1.34;height:var(--cc)}
+}
+@media(max-width:400px){#duration,#sep{display:none}#scenePicker{max-width:41%}}
+@media(max-height:310px) and (orientation:landscape){:root{--cc:0px;--bar:45px}#caption{display:none}#bar{padding-top:6px}}
+</style>
+</head>
+<body>
+<main id="player" aria-label="Vison-mediated vortex drag" aria-describedby="keys" tabindex="0">
+<canvas id="film" width="1920" height="1080" aria-label="Two superconducting strips on a quantum spin liquid. Gold marks a vortex and turquoise marks a vison." aria-describedby="caption">This animation requires an HTML canvas.</canvas>
+<div id="caption"></div>
+<div id="bar" role="group" aria-label="Animation controls">
+  <input id="seek" type="range" aria-label="Seek through the animation" min="0" max="110.5" step="0.01" value="0">
+  <button id="play" aria-label="Pause" title="Pause">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path id="symbol" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>
+  </button>
+  <span id="clock"><strong id="now">0:00</strong><span id="sep"> / </span><span id="duration">1:51</span></span>
+  <label id="scenePicker">
+    <select id="scene" aria-label="Go to chapter"></select>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </label>
+  <button id="mode" title="Show the 15-second transfer loop" aria-pressed="false">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 7a7 7 0 0 0-13 1M4 13a7 7 0 0 0 13-1M13 7h4V3M7 13H3v4"/></svg>
+    <span id="modeText">15 s loop</span>
+  </button>
+  <button id="expand" aria-label="Full screen" title="Full screen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+  </button>
+</div>
+<p class="sr" id="keys">Use the space bar to play or pause, the left and right arrows to move five seconds, and Home and End to jump to the beginning or end.</p>
+<noscript>Enable JavaScript to run the animation.</noscript>
+</main>
+<script>
+"use strict";
+(() => {
+
+
+// 91 Kitaev plaquettes, q=+1 at 1.65 K. Each row gives
+// x, y, Re(Psi), Im(Psi), link product relative to the bulk state.
+const faces=[
+  [-7.5,-4.330127018922193,-0.7744653392920445,-0.6201166811848833,1],
+  [-7.5,-2.598076211353316,-0.7753611098666483,-0.4247677760764654,1],
+  [-7.5,-0.8660254037844386,-0.7894448877022519,-0.235658184322687,1],
+  [-7.5,0.8660254037844386,-0.82258039309568,-0.046038108694222736,1],
+  [-7.5,2.598076211353316,-0.8734654351613046,0.13664057913049177,1],
+  [-7.5,4.330127018922193,-0.9388729064375707,0.3207162696309576,1],
+  [-6.000000000000001,-5.196152422706632,-0.5885313780297007,-0.6196327695520023,1],
+  [-6.0,-3.4641016151377544,-0.7662722056050792,-0.5589201498885377,1],
+  [-6.0,-1.7320508075688772,-0.8667608303940588,-0.38903741726649,1],
+  [-6.0,0.0,-0.9405313032983769,-0.164354855200761,1],
+  [-6.0,1.7320508075688772,-0.9473310068986481,0.07203063589350446,1],
+  [-6.0,3.4641016151377544,-0.9104112804510399,0.26592504105808545,1],
+  [-5.999999999999999,5.196152422706632,-0.7637938767922221,0.3833182304598584,1],
+  [-4.500000000000001,-6.06217782649107,-0.4504685795327276,-0.7356684383377774,1],
+  [-4.5,-4.330127018922193,-0.669684298319093,-0.6816150256142021,1],
+  [-4.5,-2.598076211353316,-0.8018929874471536,-0.5301344211704708,1],
+  [-4.5,-0.8660254037844386,-0.9208132619279574,-0.30424914904046374,1],
+  [-4.5,0.8660254037844386,-0.969425229194812,-0.026064018010952303,1],
+  [-4.5,2.598076211353316,-0.9341587377811859,0.22676490128271629,1],
+  [-4.5,4.330127018922193,-0.8611579266925077,0.41410521350619206,1],
+  [-4.499999999999999,6.06217782649107,-0.6732651798497217,0.5392995363566625,1],
+  [-3.000000000000001,-6.928203230275509,-0.21235722126554107,-0.799979604003938,1],
+  [-3.000000000000001,-5.196152422706632,-0.42092346527845736,-0.8329467356539102,1],
+  [-3.0000000000000004,-3.4641016151377544,-0.6177945263004403,-0.721668990350476,1],
+  [-3.0,-1.7320508075688772,-0.815893997067443,-0.5068494740961379,1],
+  [-3.0,0.0,-0.9522187726205105,-0.166397203309143,1],
+  [-3.0,1.7320508075688772,-0.9394332018829278,0.20011162645421376,1],
+  [-2.9999999999999996,3.4641016151377544,-0.8259271141740593,0.46938322342450534,1],
+  [-2.999999999999999,5.196152422706632,-0.6784617307140139,0.6408326677185102,1],
+  [-2.999999999999999,6.928203230275509,-0.47107539940735765,0.6805519262474125,1],
+  [-1.5000000000000009,-7.794228634059947,-0.014844324944798258,-0.8917919617043343,1],
+  [-1.5000000000000009,-6.06217782649107,-0.10560506997861886,-0.9532219819610076,1],
+  [-1.5000000000000004,-4.330127018922193,-0.2540499831176349,-0.9219786585410287,1],
+  [-1.5000000000000004,-2.598076211353316,-0.4615370351085273,-0.8107173636984352,1],
+  [-1.5,-0.8660254037844386,-0.7609111477743952,-0.4917935444996548,1],
+  [-1.5,0.8660254037844386,-0.8826027814043841,0.2045947102838871,1],
+  [-1.4999999999999996,2.598076211353316,-0.7091295943549826,0.6061470918752491,1],
+  [-1.4999999999999996,4.330127018922193,-0.5516717787069376,0.7811813421386472,1],
+  [-1.4999999999999991,6.06217782649107,-0.42261997350784897,0.8609163348961758,1],
+  [-1.4999999999999991,7.794228634059947,-0.31640477335901795,0.8339072348523859,1],
+  [-8.881784197001252e-16,-8.660254037844386,0.19359341982169037,-1.1078508829714677,1],
+  [-8.881784197001252e-16,-6.928203230275509,0.17725349185671258,-1.0143445869395424,1],
+  [-8.881784197001252e-16,-5.196152422706632,0.16716148064915096,-0.9565923991969157,1],
+  [-4.440892098500626e-16,-3.4641016151377544,0.1598680928930279,-0.9148555154074524,1],
+  [-2.220446049250313e-16,-1.7320508075688772,0.13350012424395344,-0.7639631070968951,1],
+  [0.0,0.0,-5.919830996702882e-14,1.0894712444636202e-15,-1],
+  [2.220446049250313e-16,1.7320508075688772,-0.13350012424398222,0.7639631070968571,1],
+  [4.440892098500626e-16,3.4641016151377544,-0.15986809289300538,0.9148555154074139,1],
+  [8.881784197001252e-16,5.196152422706632,-0.16716148064913122,0.9565923991968883,1],
+  [8.881784197001252e-16,6.928203230275509,-0.1772534918567068,1.0143445869395384,1],
+  [8.881784197001252e-16,8.660254037844386,-0.1935934198216795,1.1078508829714502,1],
+  [1.4999999999999991,-7.794228634059947,0.31640477335903516,-0.8339072348523966,1],
+  [1.4999999999999991,-6.06217782649107,0.4226199735078561,-0.8609163348961728,1],
+  [1.4999999999999996,-4.330127018922193,0.5516717787069302,-0.7811813421386691,1],
+  [1.4999999999999996,-2.598076211353316,0.7091295943549757,-0.6061470918752763,1],
+  [1.5,-0.8660254037844386,0.8826027814043114,-0.20459471028390544,1],
+  [1.5,0.8660254037844386,0.7609111477743515,0.4917935444996796,1],
+  [1.5000000000000004,2.598076211353316,0.46153703510853983,0.8107173636983875,1],
+  [1.5000000000000004,4.330127018922193,0.25404998311768906,0.9219786585410134,1],
+  [1.5000000000000009,6.06217782649107,0.10560506997865567,0.9532219819610375,1],
+  [1.5000000000000009,7.794228634059947,0.014844324944817204,0.8917919617043315,1],
+  [2.999999999999999,-6.928203230275509,0.4710753994073559,-0.6805519262474071,1],
+  [2.999999999999999,-5.196152422706632,0.6784617307139514,-0.6408326677184768,1],
+  [2.9999999999999996,-3.4641016151377544,0.8259271141740447,-0.4693832234245175,1],
+  [3.0,-1.7320508075688772,0.9394332018829427,-0.2001116264542547,1],
+  [3.0,0.0,0.9522187726204309,0.1663972033091297,1],
+  [3.0,1.7320508075688772,0.8158939970674532,0.5068494740961327,1],
+  [3.0000000000000004,3.4641016151377544,0.6177945263004305,0.7216689903504651,1],
+  [3.000000000000001,5.196152422706632,0.4209234652784602,0.8329467356539242,1],
+  [3.000000000000001,6.928203230275509,0.21235722126550638,0.7999796040038972,1],
+  [4.499999999999999,-6.06217782649107,0.6732651798497132,-0.5392995363566343,1],
+  [4.5,-4.330127018922193,0.8611579266924696,-0.41410521350620066,1],
+  [4.5,-2.598076211353316,0.9341587377811658,-0.22676490128272664,1],
+  [4.5,-0.8660254037844386,0.969425229194776,0.026064018010945603,1],
+  [4.5,0.8660254037844386,0.9208132619279152,0.3042491490404731,1],
+  [4.5,2.598076211353316,0.8018929874471202,0.5301344211704714,1],
+  [4.5,4.330127018922193,0.669684298319134,0.681615025614258,1],
+  [4.500000000000001,6.06217782649107,0.45046857953266983,0.7356684383377559,1],
+  [5.999999999999999,-5.196152422706632,0.7637938767922016,-0.38331823045985847,1],
+  [6.0,-3.4641016151377544,0.9104112804510154,-0.26592504105807635,1],
+  [6.0,-1.7320508075688772,0.9473310068985589,-0.07203063589346019,1],
+  [6.0,0.0,0.9405313032983298,0.16435485520082904,1],
+  [6.0,1.7320508075688772,0.8667608303940131,0.3890374172665541,1],
+  [6.0,3.4641016151377544,0.7662722056050187,0.5589201498885508,1],
+  [6.000000000000001,5.196152422706632,0.588531378029654,0.6196327695519438,1],
+  [7.5,-4.330127018922193,0.938872906437512,-0.32071626963089817,1],
+  [7.5,-2.598076211353316,0.8734654351612077,-0.13664057913046204,1],
+  [7.5,-0.8660254037844386,0.8225803930956737,0.046038108694286844,1],
+  [7.5,0.8660254037844386,0.7894448877022754,0.2356581843228271,1],
+  [7.5,2.598076211353316,0.775361109866597,0.4247677760764853,1],
+  [7.5,4.330127018922193,0.7744653392920459,0.6201166811848707,1]
+].map(([x,y,re,im,flux],id)=>({x,y,re,im,flux,id,r:Math.hypot(x,y)}));
+// Strip separation (nm), paired chiral and Kitaev in-phase voltages (nV rms).
+const curves=[
+  [10,7.813329690051622,2.2890120327628716],
+  [11,7.2608856488263065,2.0813296952204783],
+  [12,6.78004935733645,1.9076129285822065],
+  [13,6.357687275363306,1.7601238515673903],
+  [14,5.983689748189527,1.6333081102371898],
+  [15,5.650148864573813,1.5230758340647406],
+  [16,5.35079050535924,1.426349048841727],
+  [17,5.080573450367323,1.3407670953332134],
+  [18,4.835400930543694,1.264489259045862],
+  [19,4.611909494191038,1.1960591481022536],
+  [20,4.407312057480438,1.1343094047551971],
+  [21,4.21927958959894,1.0782934207537356],
+  [22,4.045850779588643,1.027235533257123],
+  [23,3.885362260302618,0.9804941192228537],
+  [24,3.736394133229313,0.937533853046244],
+  [25,3.5977270192044153,0.8979045790804243],
+  [26,3.46830788782256,0.8612250295505257],
+  [27,3.347222641806764,0.8271701393364783],
+  [28,3.233673948608869,0.7954610636604017],
+  [29,3.126963184121405,0.7658572499017423],
+  [30,3.02647562553045,0.7381500868107823],
+  [31,2.931668231234943,0.7121577767667755],
+  [32,2.8420594955426672,0.6877211648641102],
+  [33,2.757220978572044,0.6647003228282544],
+  [34,2.6767701973584503,0.642971733071477],
+  [35,2.600364629660767,0.6224259533927688],
+  [36,2.527696632483802,0.602965669264036],
+  [37,2.458489116585904,0.5845040606814669],
+  [38,2.3924918489552205,0.5669634258673861],
+  [39,2.3294782794209388,0.5502740159046512],
+  [40,2.2692428067330987,0.534373043527274],
+  [41,2.2115984147191012,0.5192038364457979],
+  [42,2.156374621368972,0.5047151112040618],
+  [43,2.103415693568443,0.49086034801483414],
+  [44,2.052579088188783,0.47759725056401064],
+  [45,2.0037340867462943,0.4648872776117251],
+  [46,1.9567605961606998,0.45269523549895785],
+  [47,1.9115480925082955,0.44098892251902655],
+  [48,1.8679946882665246,0.42973881761242644],
+  [49,1.82600630652811,0.4189178070744837],
+  [50,1.7854959481420578,0.4085009439688442],
+  [51,1.746383039805593,0.39846523577128645],
+  [52,1.7085928528642211,0.3887894564552904],
+  [53,1.6720559840308853,0.37945397979993106],
+  [54,1.6367078904619834,0.3704406311770802],
+  [55,1.6024884726657056,0.36173255547279665],
+  [56,1.569341699598049,0.35331409913088496],
+  [57,1.5372152710496478,0.34517070459060206],
+  [58,1.5060603130666825,0.3372888156248263],
+  [59,1.4758311026946698,0.32965579229020603],
+  [60,1.4464848188031685,0.32225983437097466],
+  [61,1.4179813161526782,0.3150899123423627],
+  [62,1.3902829202129432,0.308135705009845],
+  [63,1.363354240541736,0.3013875430810036],
+  [64,1.3371620007943157,0.29483635802647556],
+  [65,1.311674883659097,0.2884736356577202],
+  [66,1.2868633892125927,0.2822913739262906],
+  [67,1.262699705357226,0.2762820445016642],
+  [68,1.2391575891563325,0.270438557742307],
+  [69,1.2162122580112213,0.2647542307136578],
+  [70,1.1938402897411682,0.25922275795190597],
+  [71,1.1720195307270218,0.2538381847005778],
+  [72,1.1507290113698176,0.2485948823828222],
+  [73,1.1299488681928926,0.24348752609353863],
+  [74,1.109660271986519,0.238511073921205],
+  [75,1.0898453614548633,0.23366074792916264],
+  [76,1.070487181879683,0.22893201664387824],
+  [77,1.0515696283639275,0.2243205789126913],
+  [78,1.0330773932609207,0.2198223490095487],
+  [79,1.0149959174333592,0.2154334428764595],
+  [80,0.9973113450204963,0.21115016540396708],
+  [81,0.9800104814224457,0.2069689986587661],
+  [82,0.9630807542378685,0.20288659097788925],
+  [83,0.946510176915432,0.1988997468584816],
+  [84,0.9302873149020798,0.19500541757388537],
+  [85,0.9144012540900843,0.19120069245890733],
+  [86,0.8988415713828696,0.18748279080771127],
+  [87,0.8835983072157869,0.18384905433687057],
+  [88,0.8686619398820465,0.18029694016661543],
+  [89,0.8540233615270982,0.17682401428183392],
+  [90,0.8396738556864926,0.1734279454330376],
+  [91,0.8256050762530251,0.1701064994448194],
+  [92,0.8118090277680358,0.16685753390132255],
+  [93,0.7982780469412122,0.16367899317738543],
+  [94,0.7850047853104111,0.16056890379433036],
+  [95,0.7719821929607873,0.15752537007027012],
+  [96,0.7592035032284404,0.15454657005015257],
+  [97,0.746662218320285,0.15163075168868542],
+  [98,0.7343520957871285,0.14877622927342188],
+  [99,0.722267135791331,0.14598138006711878],
+  [100,0.7104015691159072,0.14324464115607846]
+];
+
+/*
+ * Vison-mediated vortex drag • Shi-Zeng Lin, Florida State University
+ * Canvas rendering of the 3D geometry, with a deterministic time parameter.
+ * The animated paths and pulse shapes illustrate possible histories. Numerical
+ * results are the projected pair field and the two in-phase voltage curves.
+ */
+function makeFilm(canvas) {
+  const g = canvas.getContext("2d", {alpha:false});
+  const {PI,cos,sin,hypot,abs,max,min,exp,floor,sqrt}=Math, TAU=PI*2;
+  const W=1920,H=1080, edge=1.725, outer=6.02, depth=3.15, top=.59;
+  const spacing=.23, dx=1.5*spacing, dy=sqrt(3)*spacing;
+  const ink="#081321", ice="#f1f8ff", fog="#b2c5dc", sky="#75bbff",
+        mint="#baffeb", cyan="#42f3ce", gold="#ffb154", hot="#ff742c",
+        core="#fff5cc", rose="#ff9980";
+  const sat=x=>max(0,min(1,x)), mix=(x,y,a)=>x+(y-x)*a;
+  function ease(a,b,x){const p=sat((x-a)/(b-a));return p*p*(3-2*p)}
+  const frac=x=>x-floor(x), add=([x,y],a,b)=>[x+a,y+b],
+        lerp=([x,y],[a,b],f)=>[mix(x,a,f),mix(y,b,f)];
+  function fade(c,a) {return c.slice(0,7)+Math.round(255*sat(a)).toString(16).padStart(2,"0")}
+  function tint(a,b,f){
+    return "#"+[1,3,5].map(k=>Math.round(mix(parseInt(a.slice(k,k+2),16),
+      parseInt(b.slice(k,k+2),16),f)).toString(16).padStart(2,"0")).join("");
+  }
+  // The camera rotates about the sample normal and tilts above its plane.
+  let t=0, s, ca, sa, ct, st, ox, oy, oz, u0, v0, D, spoken="";
+  function camera(zoom,azimuth,tilt,x=0,y=0,z=.2,u=960,v=535,d=42){
+    s=zoom;ca=cos(azimuth);sa=sin(azimuth);ct=cos(tilt);st=sin(tilt);
+    ox=x;oy=y;oz=z;u0=u;v0=v;D=d;
+  }
+  function project(x,y,z=0){
+    x-=ox;y-=oy;z-=oz;
+    const f=-x*sa+y*ca, k=s*D/(D+f*ct-z*st);
+    return [u0+k*(x*ca+y*sa),v0-k*(f*st+z*ct)];
+  }
+  const at=([x,y],z=0)=>project(x,y,z);
+  function circle([x,y],z,r,n=72,start=0,len=TAU){
+    const p=[];
+    for(let j=0;j<=n;j++){const a=start+len*j/n;p.push(project(x+r*cos(a),y+r*sin(a),z))}
+    return p;
+  }
+  function group(alpha,fn){
+    if(alpha<=0)return;
+    g.save();g.globalAlpha*=sat(alpha);fn();g.restore();
+  }
+  function region(x,y,w,h,fn){
+    g.save();g.beginPath();g.rect(x,y,w,h);g.clip();fn();g.restore();
+  }
+  function path(points,close=false){
+    if(!points.length)return;
+    g.moveTo(...points[0]);
+    for(let i=1;i<points.length;i++)g.lineTo(...points[i]);
+    if(close)g.closePath();
+  }
+  function solid(points,c){g.beginPath();path(points,true);g.fillStyle=c;g.fill()}
+  function line(points,c,w=2,close=false){
+    if(points.length<2)return;g.beginPath();path(points,close);g.lineWidth=w;g.strokeStyle=c;g.stroke();
+  }
+  const segment=(a,b,c,w)=>line([a,b],c,w);
+  function dot(p,r,c){
+    if(r<=0)return;g.beginPath();g.arc(...p,r,0,TAU);g.fillStyle=c;g.fill();
+  }
+  function ring(p,r,c,w){
+    if(r<=0)return;g.beginPath();g.arc(...p,r,0,TAU);g.lineWidth=w;g.strokeStyle=c;g.stroke();
+  }
+  function stops(gr,cs){cs.forEach((c,i)=>gr.addColorStop(i/(cs.length-1),c));return gr}
+  const linear=(p,q,cs)=>stops(g.createLinearGradient(...p,...q),cs);
+  const glossy=(points,a,b,cs)=>solid(points,linear(a,b,cs));
+  function shade(a,b,cs){g.fillStyle=linear([0,a],[0,b],cs);g.fillRect(0,a,W,b-a)}
+  function glow(p,r,c,alpha=1){
+    if(r<.3||alpha<=0)return;
+    const gr=g.createRadialGradient(...p,0,...p,r);
+    stops(gr,[1,.545,.185,.043,0].map(k=>fade(c,alpha*k)));
+    g.fillStyle=gr;g.fillRect(p[0]-r,p[1]-r,2*r,2*r);
+  }
+  function ball(p,r,c){
+    dot(p,r,stops(g.createRadialGradient(p[0]-.26*r,p[1]-.36*r,0,...p,r),
+          [tint(c,ice,.72),c,tint(c,ink,.2),tint(c,ink,.76)]));
+  }
+  function arrow(a,b,c,w=3,head=14,ratio=.45){
+    let x=b[0]-a[0],y=b[1]-a[1],L=hypot(x,y);
+    if(L<1)return;
+    head=min(head,.58*L);x*=head/L;y*=head/L;
+    segment(a,add(b,-.72*x,-.72*y),c,w);
+    solid([b,add(b,-x-ratio*y,-y+ratio*x),add(b,-.76*x,-.76*y),add(b,-x+ratio*y,-y-ratio*x)],c);
+  }
+  function type(p,msg,size=32,c=ice,weight=500,align="left",width=1830,tracking=0){
+    if(!msg)return;
+    g.font=weight==="math"?"italic "+size+"px Georgia,serif":
+       (weight>=680?700:weight>=600?600:400)+" "+size+'px "Avenir Next",system-ui,-apple-system,"Segoe UI",Arial,sans-serif';
+    if("letterSpacing" in g)g.letterSpacing=tracking+"px";
+    g.textAlign=align;g.textBaseline="alphabetic";g.fillStyle=c;
+    // Use a genuine lowered digit even in fonts lacking Unicode subscripts.
+    const digit=msg.match(/[₀₂]/);
+    if(!digit){g.fillText(msg,p[0],p[1],width);return}
+    const l=msg.slice(0,digit.index),r=msg.slice(digit.index+1);
+    const w=g.measureText(l).width,sub=size*.42,total=w+sub+g.measureText(r).width;
+    g.save();g.translate(...p);g.scale(min(1,width/total),1);
+    g.translate(align==="center"?-total/2:align==="right"?-total:0,0);
+    g.textAlign="left";g.fillText(l,0,0);g.fillText(r,w+sub,0);
+    g.translate(w,size*.22);g.scale(.64,.64);g.fillText(digit[0]==="₀"?"0":"2",0,0);g.restore();
+  }
+  function tag(p,msg,size=32,c=ice){
+    type(add(p,0,2),msg,size,fade(ink,.89),650,"center");
+    type(p,msg,size,c,650,"center");
+  }
+  function leader(a,b,msg,c=ice,size=31){
+    const end=add(b,0,a[1]<b[1]?-size-9:12),bend=[end[0],mix(a[1],end[1],.68)];
+    line([a,bend,end],fade(ink,.76),4);line([a,bend,end],fade(c,.87),1.7);
+    dot(a,6,ink);dot(a,4,c);tag(b,msg,size,c);
+  }
+  function title(section,heading,note=""){
+    segment([86,72],[131,72],cyan,4);
+    type([150,80],section,22,cyan,650,"left",900,3.2);
+    type([83,157],heading,64,ice,680,"left",1760,-1.4);
+    type([1834,81],note,23,fog,650,"right",800,1.2);
+  }
+  function caption(a,b="",op=1){
+    spoken=a+(b?" "+b:"");
+    if(canvas.clientWidth && window.matchMedia("(max-width:630px)").matches && !window.matchMedia("(max-height:310px) and (orientation:landscape)").matches)return;
+    group(op,()=>{
+      shade(887,1080,[fade("#050f1d",0),fade("#050f1d",.9),"#050f1d"]);
+      type([960,b?946:978],a,39,ice,500,"center",1770);
+      if(b)type([960,999],b,39,ice,500,"center",1770);
+    });
+  }
+  function background(){
+    shade(0,1080,["#07101f","#101f36","#050e1b"]);
+    glow([1000,490],1120,"#225375",.38);glow([250,400],740,"#0c6564",.195);
+  }
+
+  // The electrodes and the underlying spin liquid have separate heights.
+  function slab(l,r,y,z,h,metal,alpha=1){
+    group(alpha,()=>{
+      const a=project(l,-y,z),b=project(r,-y,z),c=project(r,y,z),d=project(l,y,z);
+      const A=project(l,-y,z-h),B=project(r,-y,z-h),C=project(r,y,z-h),F=project(l,y,z-h);
+      const low=metal?"#162a4b":"#062530",mid=metal?"#5e83a9":"#16706c",
+            rim=metal?"#c6e2fa":"#58ddcd", face=[a,b,c,d],front=[a,b,B,A];
+      for(const [p,q,w,v] of [[a,d,F,A],[b,c,C,B]]){
+        if(p===a ? a[0]>=d[0] : b[0]<=c[0])continue;
+        glossy([p,q,w,v],p,v,[mid,low,tint(mid,ink,.3),low]);line([p,q,w,v],fade(rim,.5),1.35,true);
+      }
+      glossy(front,a,b,[tint(mid,ink,.35),low,mid,low,tint(mid,ink,.45)]);
+      glossy(front,lerp(a,b,.5),lerp(A,B,.5),[fade(rim,.45),fade(low,.28),fade(ink,.22),fade("#050811",.62)]);
+      for(let i=1;i<10;i++)segment(lerp(a,A,i*.1),lerp(b,B,i*.1),fade(rim,i===9?.28:.08),1);
+      line([A,B,b],fade(rim,.6),1.25);
+      if(metal){
+        glossy(face,project(l,-y*.4,z),project(r,y*.55,z),["#5f8daf","#8eb2ce","#6592bd","#4573a6","#85b1d1","#41668e"]);
+        glossy(face,project(l*.95,y,z),project(r*.97,-y,z),["#b6d7ef5e","#16315a4c","#16315a3b","#dbf0ff3d"]);
+        for(let parity=0;parity<=1;parity++){
+          g.beginPath();for(let i=2-parity;i<143;i+=2){g.moveTo(...lerp(a,d,i/143));g.lineTo(...lerp(b,c,i/143))}
+          g.lineWidth=.85;g.strokeStyle=fade(parity?ice:ink,.058);g.stroke();
+        }
+        line([project(l+.055,-y+.055,z),project(r-.055,-y+.055,z),project(r-.055,y-.055,z),project(l+.055,y-.055,z)],fade(ice,.44),1,true);
+      } else glossy(face,d,b,["#0b303d","#0d4652","#0a3445","#0d414c"]);
+      line(face,fade(rim,.91),1.9,true);segment(a,b,fade(metal?ice:mint,.85),2.75);
+    });
+  }
+  // Adjacent honeycomb cells share their vertices. Draw the bonds and nodes
+  // in batches so the full device remains inexpensive on small screens.
+  const hex=Array.from({length:6},(_,j)=>[spacing*cos(j*PI/3),spacing*sin(j*PI/3)]);
+  function lattice(l,r){
+    if(r<=l)return;
+    g.save();g.beginPath();path([project(l,-3.48),project(r,-3.48),project(r,3.48),project(l,3.48)],true);g.clip();
+    const dots=[],buckets=Array.from({length:6},()=>[]);g.beginPath();
+    for(let i=floor(l/dx)-1;i<=Math.ceil(r/dx)+1;i++)for(let j=-10;j<=10;j++){
+      const x=i*dx,y=(j+abs(i%2)*.5)*dy,[sx,sy]=project(x,y);
+      if(sx< -90||sx>2010||sy< -105||sy>1185)continue;
+      const h=hex.map(([a,b])=>project(x+a,y+b));
+      const k=.59+.25*sin(1.8*x-.7*y+TAU*t/15)+.14*sin(y*1.73+3*x);
+      buckets[min(5,floor(k*6))].push(h);
+      g.moveTo(...h[0]);for(let n=1;n<=3;n++)g.lineTo(...h[n]);
+      dots.push(h[0],h[1]);
+    }
+    g.lineWidth=max(1.05,min(2.7,s*.009));g.strokeStyle="#55cbc689";g.stroke();
+    buckets.forEach((tiles,i)=>{
+      g.beginPath();for(const h of tiles)path(h,true);
+      g.fillStyle=fade("#2fb4b9",(i+.5)*.02);g.fill();
+    });
+    for(const [rad,offset,col] of [[.031,0,"#061e2bd6"],[.022,0,"#598f9a"],[.011,-.007,"#92d5dd"]]){
+      const radius=s*rad;g.beginPath();
+      for(const [x,y] of dots){const u=x+s*offset,v=y+s*offset;g.moveTo(u+radius,v);g.arc(u,v,radius,0,TAU)}
+      g.fillStyle=col;g.fill();
+    }
+    g.restore();
+  }
+
+  function vison(p,z,amp=1,opacity=1){
+    if(amp<.01)return;
+    group(opacity,()=>{
+      const m=at(p,z+.024),r=s*.23*(.99+.045*cos(4.25*t))*amp,f=frac(t*.83);
+      glow(m,4.9*r,cyan,.56);glow(m,2.25*r,"#04f8c2",.78);
+      const hexagon=circle(p,z+.02,.229*amp,6);
+      solid(hexagon,"#055457b5");line(hexagon,mint,max(2,min(4.8,s*.014)));
+      line(circle(p,z+.016,.32*amp,6),fade(cyan,.71),1.5);
+      line(circle(p,z+.031,(.26+f*.39)*amp,6),fade(cyan,.66*(1-f)),2);
+      dot(m,.375*r,cyan);dot(m,.21*r,ice);
+    });
+  }
+  function vortex(p,z,amp=1,scale=1,opacity=1){
+    if(amp<.006)return;
+    group(opacity,()=>{
+      const r=scale*(.38+.62*amp),h=1.44*amp*scale,px=s*r;
+      const a=at(p,z),tip=at(p,z+h),hole=circle(p,z,.64*r);
+      glossy(hole,lerp(hole[18],hole[54],.5),hole[54],["#293147c2","#143a583d","#2747630a"]);
+      glow(a,px*1.05,hot,.63*amp);glow(a,px*.6,gold,.76*amp);
+      for(let k=0;k<3;k++){
+        const R=r*(.35+.22*k);
+        line(circle(p,z+.013,R),"#963a2487",2.6);
+        for(let j=0;j<3;j++){
+          const th=1.65*t-1.96*k+j*TAU/3;
+          const arc=circle(p,z+.023,R,20,th-1.55,1.55);
+          line(arc,"#ae492496",5);line(arc,k?gold:core,3.1);
+          if(j===k){
+            const b=arc[20],q=arc[18],m=.07*px/hypot(b[0]-q[0],b[1]-q[1]);
+            const x=(b[0]-q[0])*m,y=(b[1]-q[1])*m;
+            solid([add(b,x,y),add(b,-x-.8*y,-y+.8*x),add(b,-x+.8*y,-y-.8*x)],core);
+          }
+        }
+      }
+      const b=at(p,z+.85*h),w=px*.105;glow(b,px*.53,hot,.43);
+      glossy([add(a,-w,0),add(a,w,0),add(b,w*.56,0),add(b,-w*.56,0)],add(a,-w,0),add(a,w,0),
+        ["#b94022a3","#ff8134cc",core,"#ee883ecc","#ff5817cc"]);
+      for(let k=0;k<4;k++){
+        const spiral=[];
+        for(let j=0;j<=86;j++){
+          const f=j/86,R=(.096+.265*((f-.53)*1.9)**2)*r,th=k*PI/2+.87*t+TAU*1.37*f;
+          spiral.push(project(p[0]+cos(th)*R,p[1]+sin(th)*R,z+.016+f*.81*h));
+        }
+        line(spiral,fade(hot,.34),5.2);line(spiral,k%2?gold:core,1.6);
+      }
+      line(circle(p,z+.03,.197*r),hot,4);line(circle(p,z+.044,.179*r),core,2.5);
+      glow(a,px*.29,gold);arrow(a,tip,hot,.083*px,.23*px,.46);arrow(a,tip,core,.032*px,.155*px,.4);
+    });
+  }
+  function wires(z,value,alpha=1){
+    group(alpha,()=>{
+      const center=project(7.17,0,z+.4),R=s*.445;
+      for(const dir of [-1,1]){
+        const a=project(5.65,dir*2.71,z+.036),b=project(6.86,dir*2.71,z+.2);
+        const c=project(7.17,dir*2.16,z+.37),d=project(7.17,dir*.5,z+.4);
+        g.beginPath();g.moveTo(...a);g.bezierCurveTo(...b,...c,...d);g.lineTo(...center);
+        for(const [w,col] of [[9,ink],[5,"#92acc9"],[1.45,ice]]){
+          g.lineWidth=w;g.strokeStyle=col;g.stroke();
+        }
+        dot(a,12,ink);ball(a,10,"#ffd889");
+      }
+      glow(center,R*2.8,cyan,value*.75);dot(center,R,ink);ring(center,R,tint(fog,cyan,value),3);
+      ring(center,R*.91,fade(sky,.35),1.6);
+      type(add(center,-3,.28*R),"V",.94*R,tint(ice,cyan,value),"math","center");
+      type(add(center,.33*R,.45*R),"R",.41*R,ice,650);
+    });
+  }
+  function device(z,drive=0,reading=0,cut=0,opacity=1,meter=true){
+    const gap=.23*cut;
+    for(const [a,b] of cut?[[-6.34,-gap],[gap,6.34]]:[[-6.34,6.34]]){
+      slab(a,b,3.5,0,.63,false);lattice(a,b);
+    }
+    if(cut)for(const x of [-gap,gap]){
+      segment(project(x,-3.5),project(x,3.5),fade(mint,.82),2.3);
+      segment(project(x,-3.5,-.63),project(x,-3.5),cyan,2);
+    }
+    for(const [a,b] of [[-outer,-edge],[edge,outer]]){
+      for(let j=12;j>=1;j--){
+        const f=j*.025;
+        solid([project(a-f,-depth-f),project(b+f,-depth-f),project(b+f,depth+f),project(a-f,depth+f)],fade(ink,.068*opacity));
+      }
+      slab(a,b,depth,z,.49,true,opacity);
+    }
+    group(drive,()=>{
+      const x=-5.48;
+      for(let i=-3;i<=3;i++){
+        const X=x+i*.056;segment(project(X,-2.8,z+.028),project(X,2.8,z+.028),fade(sky,.29),4);
+        for(let j=0;j<5;j++){
+          const k=frac(8*t/15+j*.2+i*.014);
+          segment(project(X,k*5.2-2.8,z+.03),project(X,k*5.2-2.52,z+.03),"#bbeaffa3",2.8);
+        }
+      }
+      const a=project(x,-2.46,z+.042),b=project(x,2.24,z+.042);
+      arrow(a,b,"#153b72",11,37,.52);arrow(a,b,ice,5.7,28,.46);
+      const label=add(project(x-.13,-.65,z+.055),-23,0);
+      type(label,"I",38,ice,"math","right");type(add(label,1,9),"L",20,ice,650);
+    });
+    if(meter)wires(z,reading);
+  }
+
+  const credit="SHI-ZENG LIN     /     FLORIDA STATE UNIVERSITY";
+  function opening(e){
+    const f=ease(-2,8,e);
+    camera(108+5*f,.325-.31*f,.473+.136*f,0,0,.2,882,542);
+    device(top);vortex([-3.69,0],top,1,.97);vortex([3.28,.1],top,1,.85,.94);
+    group(ease(.5,1.7,e),()=>{
+      leader(project(-5.13,1.7,top),[373,231],"Left superconductor");
+      leader(project(4.35,1.92,top),[1467,238],"Right superconductor");
+      leader(project(0,-1.75),[879,889],"Quantum spin liquid",cyan,33);
+      for(let i=0;i<15;i++)dot(project(mix(-1.48,1.47,(i+.5)/15),0,.05),3.2,fade(cyan,.68));
+      vison([0,0],.02,.96);
+    });
+    title(credit,"Vison-mediated vortex drag","PROPOSED EXPERIMENT");
+    caption("Can moving vortices in one strip generate a voltage in the other?");
+  }
+  function closeup(e){
+    const phase=ease(4.7,6.1,e),z=5.75+1.22*ease(0,5,e);
+    camera(43.7+.55*sin(e*.64),.3-.065*e,.46+.113*phase,0,0,z*.5,1310,513,64);
+    const ordered=faces.slice().sort((a,b)=>(b.y-a.y)*ca-(b.x-a.x)*sa);
+    for(const {x,y,r} of ordered){
+      const tile=circle([x,y],0,.99,6);
+      solid(tile,"#0d3546");line(tile,"#48aeaad9",2.2);
+      for(let k=0;k<(r>6.5?6:2);k++)ball(tile[k],5.3,"#7acbca");
+    }
+    const center=project(0,0);glow(center,125,cyan,.59);
+    solid(circle([0,0],.03,.968,6),"#009679");line(circle([0,0],.035,.96,6),cyan,5);
+    line(circle([0,0],.05,.68,6),mint,2);dot(center,10,mint);
+    for(const {x,y,r,id} of ordered){
+      if(r>7.15||id%2)continue;
+      const a=project(x,y),b=project(x,y,z),j=lerp(a,b,frac(.63*t+x*.23));
+      segment(a,b,fade(cyan,.17*(1-.61*phase)),1.5);
+      glow(j,9,cyan,.72*(1-.7*phase));dot(j,2.5,fade(mint,.78*(1-.85*phase)));
+    }
+    for(const {x,y,r,re,im} of ordered){
+      const m=hypot(re,im),h=z+m*.54,tile=circle([x,y],h,.965,6),base=circle([x,y],z-.32,.965,6);
+      const c=tint("#183257","#609ac0",sat(m));
+      for(let k=0;k<6;k++)if(tile[k][0]<=tile[k+1][0])
+        solid([tile[k],tile[k+1],base[k+1],base[k]],tint(c,ink,.52));
+      glossy(tile,tile[1],tile[4],[c,tint(c,"#b4e1ed",.27),tint(c,ink,.18)]);
+      line(tile,"#b0d8efa3",1.3);
+      if(r>.25)arrow(project(x-.59*re,y-.59*im,h+.027),project(x+.59*re,y+.59*im,h+.027),r<2.8?core:"#0b2b4c",r<2.8?3.6:3,11);
+      else{glow(project(x,y,h),55,hot);line(tile,gold,3)}
+    }
+    group(ease(.15,2,e),()=>{
+      for(let j=0;j<4;j++){
+        const arc=circle([0,0],z+.7,2.74,46,.54*t+j*PI/2,1.27);
+        line(arc,"#7c481ee6",6);line(arc,gold,3);arrow(arc[42],arc[46],core,4,14);
+      }
+      segment(project(0,0,z+.24),project(0,0,.11),fade(gold,.65),2.1);
+    });
+    title("01     /     KONDO COUPLING","A vortex binds a vison");
+    type([88,246],"KITAEV MODEL     /     1.65 K",23,fog,650,"left",630,2.1);
+    for(const [y,c,name,a,b,note] of [
+      [305,gold,"Superconducting strip","Calculated pair field","projected on each hexagon.","Phase winding    2π"],
+      [622,cyan,"Quantum spin liquid","The central hexagon carries","a neutral gauge flux.","Vison    π flux"]]){
+      segment([90,y],[138,y],c,5);type([90,y+60],name,46,ice,650,"left",615);
+      type([90,y+117],a,35,fog);type([90,y+162],b,35,fog);type([90,y+240],note,35,c,650);
+    }
+    if(e<5.5)caption("Kondo hybridization couples the electrons to paired spinons.","The metal becomes superconducting.",ease(5.5,5.02,e));
+    else caption("At fixed spinon pair phase, a 2π vortex requires the hybridization","to change sign around the core. A vison supplies that sign change.",ease(5.5,5.9,e));
+  }
+
+  function drive(e){
+    const u=ease(1,8.5,e),v=ease(1.8,4.5,e),x=mix(-4.38,-1.91,ease(1.65,7.6,e)),z=.59+.38*v;
+    camera(111+51*u,.19-.34*u,.61-.12*u,-.25-u*2.32,0,.3,903+22*u,553);
+    device(z,ease(.1,1.6,e),0,0,1-.5*v,false);wires(z,0,1-ease(2,3.27,e));
+    vortex([3.41,-.68],z,1,.73,.7);
+    const field=project(-6.81,-1.03,2.17);
+    arrow(project(-6.81,-1.03,-.34),field,sky,5.6,24);type(add(field,-18,0),"B",47,sky,"math","right");
+    segment(project(x,0,.06),project(x,0,z),fade(cyan,v),3.6);
+    vison([x,0],.02,v,v);vortex([x,0],z,1,.91);
+    const p=project(x,0,z+.91);
+    arrow(add(p,53,0),add(p,183,0),gold,6,23);tag(add(p,114,-22),"motion",28,core);
+    if(e<3.5){
+      group(ease(3.5,3,e),()=>{
+        leader(project(-5.48,-1.6,z),[419,850],"Drive current");
+        leader(project(4,1.7,z),[1444,264],"Open circuit");
+      });
+      caption("A perpendicular magnetic field favors one sign of vorticity.","The current in the left strip pushes vortices toward the gap.",ease(3.55,3.25,e));
+    } else {
+      group(ease(3.5,4.2,e),()=>{
+        leader(project(x,0),[826,831],"Bound vison",cyan);
+        leader(project(x,0,z+1.34),[769,259],"Vortex",gold);
+      });
+      caption("The vortex moves through the superconductor.","Its bound vison moves through the spin liquid underneath.",ease(3.5,4,e));
+    }
+    title("02     /     THE DRIVE","Moving a vortex toward the gap","SCHEMATIC    /    POSITIVE FIELD");
+  }
+  function pinned(e){
+    const a=ease(.3,3.34,e),out=ease(1.76,3.28,e),x=mix(-3.1,-edge,a),z=.91;
+    camera(213+7.1*e,-.12+.038*e,.578+.047*e,-edge,0,.37,1028,529,47);
+    region(0,192,W,673,()=>{
+      slab(-outer,edge,depth+.31,0,.6,false);lattice(-outer,edge);
+      slab(-outer,-edge,depth,z,.54,true,.69);
+      vison([mix(x,-2.07,ease(1.4,3.2,e)),0],.034);
+      vortex([x,0],z,1-out,.82,1-out);
+      shade(192,296,["#081827","#08182700"]);shade(735,865,["#08142100","#081421"]);
+    });
+    title("AT THE METAL EDGE","Where does the vison go?","KITAEV MODEL");
+    tag([400,372],"Under the metal",38);tag([1489,372],"Exposed spin liquid",38);
+    group(ease(2.65,3.38,e),()=>leader(project(-2.07,0,.076),[628,746],"Vison left behind",cyan,37));
+    caption("The circulating current dies out at the edge. The vison can stay","under the metal even after the vortex has disappeared.");
+  }
+  function channels(e){
+    const f=ease(3.5,4.9,e),h=ease(4.65,5.48,e),x=mix(-3.39,-edge,ease(.5,4.7,e));
+    for(let i=0;i<2;i++){
+      const cx=506+908*i,c=i?rose:cyan;
+      region(cx-425,283,850,487,()=>{
+        camera(185,-.043,.62-.045*sin(.58*e),-1.735,0,.31,cx,560,48);
+        slab(-outer,edge,3.49,0,.6,false);lattice(-outer,edge);
+        slab(-outer,-edge,depth,top,.5,true,.67+.26*f);
+        const on=i?mix(x,-1.38,ease(4.5,5.5,e)):mix(x,-.69,ease(4.4,6.88,e));
+        if(i)vison([-.69,0],.023,1-h);
+        vison([on,0],.041,i?1-h:1);vortex([x,0],top,1-f,.87,1-f);
+        if(i&&h>0&&h<1){
+          const p=project(-1.035,0,.13);glow(p,168,mint,4*h*(1-h));ring(p,14+90*h,fade(cyan,1-h),3);
+        }
+        if(e<3.7){const p=project(x,-.12,top+.77);arrow(add(p,24,0),add(p,112,0),core,4,17)}
+      });
+      type([cx,266],i?"Annihilation":"Release",42,c,650,"center");
+      type([cx,832],i?"One fewer vison in the gap":"One more vison in the gap",33,c,650,"center");
+    }
+    title("03     /     LEFT INTERFACE","Two outcomes at the edge","SAME DIRECTION OF VORTEX MOTION");
+    if(e<5.35)caption("The vortex unwinds at the edge. Thermal activation or quantum","transitions can transfer its vison into the gap.",ease(5.35,5.02,e));
+    else caption("Two visons can annihilate each other.","Equal equilibrium rates for release and annihilation give zero dc drag.",ease(5.35,5.76,e));
+  }
+  const loc=([x,y],offset=0)=>[dx*x,dy*(1.5*y+offset)];
+  function diffusion(e){
+    camera(219+14*sin(.41*e),-.175+.32*ease(0,10,e),.946+.086*sin(.45*e),0,0,.11,960,528,42);
+    // Steps of length 3a, including returns, for the Gamma-assisted path.
+    const bridge=[[-4,0],[-3,-1],[-2,0],[-1,-1],[-3,-1],[-2,0],[-1,1],[1,1],[2,0],
+                  [1,-1],[-1,-1],[0,0],[1,-1],[2,0],[1,1],[3,1],[2,0],[3,-1],[4,0]];
+    function walk(steps,time,scale,alpha,offset,trail=false){
+      const p=min(steps.length-1,max(0,time)),k=min(floor(p),steps.length-2);
+      const pos=lerp(steps[k],steps[k+1],ease(.38,.95,p-k));
+      const pt=a=>at(loc(a,offset),.02);
+      if(trail)for(let j=0;j<=k;j++){
+        const a=pt(steps[j]),b=pt(j<k?steps[j+1]:pos),q=exp((j-p)*.123);
+        segment(a,b,"#041f3199",8);segment(a,b,fade(cyan,.28+.51*q),3.6);dot(a,6,fade(cyan,.31+.65*q));
+      }
+      vison(loc(pos,offset),.04,scale,alpha);
+    }
+    region(0,190,W,701,()=>{
+      device(top,0,0,0,1,false);
+      const die=ease(3.36,3.86,e);
+      walk([[-4,0],[-3,1],[-1,1],[-2,0],[0,0]],e*1.29,1-die,.55,3);
+      walk([[4,0],[3,-1],[4,0],[2,0]],e*.98,1-die,.55,3);
+      glow(project(.345,3*dy),90,cyan,3*die*(1-die));
+      walk(bridge,(e-.2)*2.04,1,1,0,true);
+      shade(190,320,["#091627eb","#09162700"]);shade(823,892,[fade(ink,0),ink]);
+    });
+    title("04     /     NEUTRAL TRANSPORT","A vison diffuses across the gap","KITAEV MODEL    /    ONE POSSIBLE PATH");
+    tag([254,508],"Left strip",36);tag([1660,506],"Right strip",36);
+    tag([248,566],"Release",30,core);tag([1661,564],"Capture",30,core);
+    if(e<5)caption("In the Kitaev model, off-diagonal exchange Γ lets a vison hop","between plaquettes. The steps can go in either direction.",ease(5,4.66,e));
+    else caption("Visons can also annihilate in pairs. Only part of the excess","reaches the far edge, and no electric charge crosses the gap.",ease(5,5.36,e));
+  }
+  function receiving(e){
+    const s=ease(0,11,e),returns=e<5;
+    camera(166-20*s,-.17+.24*s,.59+.06*sin(.53*e),3.72,0,.25,858,566,46);
+    region(0,186,W,720,()=>device(top,0,0,0,1,false));
+    shade(185,283,["#091727","#09172700"]);shade(831,910,[fade(ink,0),ink]);
+    const go=returns?e:e-5,out=returns?ease(3.63,4.51,e):ease(9.69,10.46,e);
+    const x=returns?mix(edge,3.44,ease(.7,2.36,e)*(1-ease(2.36,4.03,e))):mix(edge,outer,ease(5.65,10.15,e));
+    const u=ease(.48,4.2,e),y=returns?-1.16*u:0;
+    if(returns){
+      const pts=Array.from({length:101},(_,i)=>{const f=.01*i*u;return project(edge+1.72*sin(f*PI),-.04-1.16*f,top+.024)});
+      line(pts,fade(ink,.46),7);line(pts,core,3.2);if(u>.45)arrow(pts[91],pts[100],core,3.1,15);
+    }else{
+      segment(project(edge,0,top+.024),project(x,0,top+.024),fade(gold,.7),4.8);
+      for(let i=0;i<=6;i++){const d=mix(edge,outer,i/6);if(x>=d)dot(project(d,0,top+.03),5,core)}
+    }
+    vison([1.38,y],.055,1-ease(.1,.88,go)+(returns?out:0));
+    vortex([x,y],top,ease(.15,1.1,go)*(1-out),.96);
+    wires(top,ease(9.65,10.1,e)*(1-ease(10.1,10.8,e)));
+    title("05     /     RIGHT INTERFACE",returns?"A vortex can turn back":"A crossing gives a phase slip","OPEN CIRCUIT    /    ZERO APPLIED CURRENT");
+    shade(709,849,[fade(ink,0),fade(ink,.77),ink]);shade(849,906,[ink,ink]);
+    if(returns){
+      tag([911,835],"Return to the same edge     ·     No net phase slip",34);
+      caption("Excess visons at this edge can favor entry from the gap.","If the vortex returns, the two voltage contributions cancel.");
+    } else {
+      tag([911,835],"Crossing to the opposite edge     ·     Phase change of 2π",34,core);
+      caption("A full crossing changes the phase difference between the voltage leads.","For this direction of motion, the voltage pulse has area h / 2e.");
+    }
+  }
+  function transfer(e,alone=false){
+    const phase=TAU*e/15,z=.91;
+    camera(107+.95*cos(phase),.132*sin(phase),.495+.082*cos(phase),0,0,.29,891,523);
+    device(z,1,0,0,.66,false);
+    const x=mix(-4.53,-edge,ease(.35,4.28,e)),xr=mix(edge,outer,ease(9.43,13.86,e));
+    const left=ease(.15,.78,e)*ease(4.49,3.91,e),right=ease(9.18,9.94,e)*ease(14.17,13.35,e);
+    const steps=[[-4,0],[-3,1],[-1,1],[-2,0],[-1,-1],[1,-1],[2,0],[1,1],[3,1],[4,0]];
+    const p=sat((e-4.76)/4.15)*9,k=min(floor(p),8),pos=loc(lerp(steps[k],steps[k+1],ease(.14,.84,p-k)));
+    const flux=e<4.76?[mix(x,-1.38,ease(4.21,4.76,e)),0]:e>8.91?[mix(1.38,xr,ease(8.91,9.42,e)),0]:pos;
+    if(p>0&&e<10.38){
+      const trail=steps.slice(0,k+1).map(v=>at(loc(v),.04));trail.push(at(pos,.04));
+      const a=ease(10.38,9.19,e);line(trail,fade(cyan,.69*a),2.4);
+      for(const v of trail)dot(v,3.3,fade(mint,.72*a));
+    }
+    const a=ease(.17,.85,e)*ease(14.38,13.75,e);
+    segment(at(flux,.04),at(flux,z),fade(cyan,.84*(left+right)),2.5);
+    vison(flux,.04,a,a);vortex([x,0],z,left,.925,left);vortex([xr,0],z,right,.925,right);
+    wires(z,ease(12.63,13.7,e)*ease(14.61,13.7,e));
+    for(const i of [-1,1])leader(project(i*4.13,2.5,z),[i<0?424:1346,239],i<0?"Current drive":"Open circuit");
+    group(ease(10.1,11,e)*ease(14.8,14.2,e),()=>{
+      const c=add(project(7.17,0,z+.4),0,-137);
+      line(Array.from({length:150},(_,i)=>add(c,i-72,-64*exp(-(((i/150-.5-(e-13.7)*.75)/.12)**2)))),gold,4.8);
+    });
+    title(alone?credit:"THE FULL DEVICE",alone?"Vison-mediated vortex drag":"One successful transfer","SCHEMATIC    /    ONE POSSIBLE OUTCOME");
+    if(e<4.52)caption("The drive current moves a vortex and its bound vison toward the edge.","",ease(.07,.63,e)*ease(4.52,4.1,e));
+    else if(e<9.31)caption("The vortex unwinds. The neutral vison diffuses across the gap.","",ease(4.52,4.95,e)*ease(9.31,8.88,e));
+    else caption("A vortex crosses the right strip and produces a voltage pulse.","",ease(9.31,9.8,e)*ease(14.93,14.43,e));
+    for(const [x,c,msg] of [[718,gold,"Vortex"],[1025,cyan,"Vison"]]){
+      dot([x,888],8.3,c);type([x+21,897],msg,30,ice,650)
+    }
+  }
+
+  function readout(e){
+    title("06     /     ELECTRICAL READOUT","From phase slips to voltage","POSITIVE VORTICES    /    OPEN CIRCUIT");
+    const pulses=[.42,1.31,1.93,3.07,4.32,4.98,6.2,6.95],signs=[1,1,-1,1,1,-1,1,1];
+    const x0=108,x1=1112,y=558,time=min(7.62,e*1.06),X=v=>mix(x0,x1,v/7.62);
+    segment([x0,y],[x1,y],fade(fog,.48));segment([x0,305],[x0,752],fade(fog,.6));
+    type([x0-2,268],"Voltage along the right strip",35,ice,650);
+    type([x1,605],"Time",28,fog,500,"right");type([x0-20,y+9],"0",26,fog,500,"right");
+    let pos=0,neg=0;segment([x0,y],[X(time),y],fade(fog,.39),2.8);
+    pulses.forEach((pulse,i)=>{
+      if(time<pulse-.31)return;
+      const sign=signs[i],c=sign>0?gold:cyan,points=[];
+      for(let j=0;j<=100;j++){
+        const f=pulse-.31+.0062*j;if(f>time)break;
+        points.push([X(f),y-164*sign*exp(-(((f-pulse)/.08)**2))]);
+      }
+      if(points.length>1){
+        solid([...points,[points[points.length-1][0],y],[points[0][0],y]],fade(c,.2));line(points,c,4.5);
+      }
+      if(time>=pulse){
+        if(sign>0)pos++;else neg++;
+        const center=[X(pulse),y-sign*204];arrow(add(center,-sign*24,0),add(center,sign*24,0),c,4,15);
+      }
+    });
+    segment([X(time),320],[X(time),755],fade(ice,.22));
+    type([108,813],"Illustrative pulse sequence",28,fog);
+    segment([1201,285],[1201,804],fade(fog,.27),1.5);
+    type([1270,342],"COMPLETED CROSSINGS",24,fog,650,"left",530,2.5);
+    for(let i=0;i<2;i++){
+      const yy=443+i*105,c=i?cyan:gold;
+      arrow([1270+i*78,yy-13],[1348-i*78,yy-13],c,5,21);
+      type([1392,yy],i?"Leftward":"Rightward",36);type([1780,yy],String(i?neg:pos),55,c,650,"right");
+    }
+    segment([1270,603],[1785,603],fade(fog,.35),1.7);
+    type([1270,682],"Net crossings",38,ice,650);type([1780,682],String(pos-neg),56,ice,650,"right");
+    type([1270,788],"Φ₀ = h / 2e",47,fog,"math");
+    caption("The mean voltage equals Φ₀ times the net crossing rate.","Equal rightward and leftward rates give zero voltage.");
+  }
+  function chiral(e){
+    title("PAIRED CHIRAL MODEL","A different way to move the flux","TRIANGULAR LATTICE");
+    type([88,312],"Spinon pairing",44,ice,650);
+    type([88,375],"Here spinon pairing leaves",35,fog);type([88,422],"a two-valued (Z₂) gauge field.",35,fog);
+    type([88,546],"Link reversal",44,ice,650);
+    type([88,609],"Flipping one link changes",35,fog);type([88,656],"the flux on both triangles",35,fog);
+    type([88,703],"that share it.",35,fog);
+    camera(146,-.27+.077*e,.815+.075*sin(.68*e),.5,.37,0,1280,546,28);
+    const pt=(i,j)=>[i+.5*j,j*sqrt(.75)],tris=[],route=[];
+    function mid(v){return [(v[0][0]+v[1][0]+v[2][0])/3,(v[0][1]+v[1][1]+v[2][1])/3]}
+    for(let j=2;j>=-2;j--)for(let i=-5;i<6;i++){
+      const a=pt(i,j),b=pt(i+1,j),c=pt(i,j+1),d=pt(i+1,j+1);
+      for(const v of [[a,b,c],[b,d,c]]){
+        if(abs(mid(v)[0]-.5)>2.93)continue;
+        if(j===0&&i>=-2&&i<=2)route.push(v);
+        const tile=v.map(p=>at(p));tris.push(tile);
+        glossy(tile,tile[0],tile[2],["#0b2839","#15465a"]);line(tile,"#478f9e",2.3,true);
+      }
+    }
+    for(const tile of tris)for(const p of tile)ball(p,6.3,"#86bfd1");
+    const u=9*sat((e-.54)/6.8),k=min(floor(u),8),f=ease(.49,.93,u-k);
+    for(let i=0;i<=k;i++){
+      const j=i%2?0:1,a=at(route[i][j]),b=at(route[i][j+1]);
+      segment(a,b,fade(gold,i===k?.99:.56),i===k?6:3.4);
+      if(i===k)glow(lerp(a,b,.5),64,gold,.64);
+    }
+    for(let i=0;i<2;i++){
+      const opacity=i?f:1-f,tri=route[k+i],tile=tri.map(p=>at(p)),c=at(mid(tri),.01);
+      solid(tile,fade(cyan,opacity*.48));line(tile,fade(mint,opacity),3.4,true);
+      glow(c,91,cyan,.65*opacity);dot(c,12,fade(ice,opacity));
+    }
+    type([959,859],"Flipped link",29,gold,650,"center");type([1507,859],"Vison",29,cyan,650,"center");
+    caption("In the paired chiral model, a link flip moves a vison to the adjacent triangle.","This motion requires a nonzero link-flip amplitude.");
+  }
+  function control(e){
+    const gap=ease(1.36,2.85,e);
+    camera(110+.66*e,.2-.043*e,.6+.098*sin(.42*e),0,0,.2,901,523);
+    device(top,1,0,gap);vortex([-3.25+.63*sin(.78*e),.21],top,1,.87);vortex([3.89,.6],top,1,.68,.6);
+    vison([-1.38+.89*ease(1.46,3.84,e)*ease(5.8,3.84,e),0],.06);
+    group(gap,()=>leader(project(.24,1.69),[975,225],"Reflecting cut",cyan,32));
+    title("EXPERIMENTAL CONTROL","Cut the spin liquid at the midpoint","IDENTICAL STRIPS");
+    if(e<3.3)caption("A cut that reflects visons blocks their contribution to the drag.","",ease(3.3,3,e));
+    else caption("For identical strips, the difference in local impedance before and after","a reflecting cut equals the original drag impedance.",ease(3.3,3.61,e));
+  }
+  function chart(e){
+    title("07     /     IN-PHASE VOLTAGE","How large is the signal?","MODEL ESTIMATES    /    EIGHT PAIRS IN SERIES");
+    type([88,240],"5 nA rms at 1 kHz     ·     Open circuit on the right",34,fog);
+    const x0=925,x1=1797,y0=781,y1=311,pt=(x,y)=>[x0+(x-10)*(x1-x0)/90,y0-y*(y0-y1)/8];
+    for(let k=0;k<=8;k+=2){
+      const a=pt(10,k);segment(a,pt(100,k),fade(fog,.22),1.4);type(add(a,-24,10),String(k),28,fog,500,"right");
+    }
+    for(const k of [10,20,40,60,80,100]){
+      const a=pt(k,0);segment(a,add(a,0,8),fog,1.75);type(add(a,0,46),String(k),28,fog,500,"center");
+    }
+    type([x0-12,268],"Drag voltage (nV rms)",29,ice,650);
+    type([(x0+x1)/2,877],"Strip separation (nm)",30,ice,650,"center");
+    segment(pt(10,0),pt(10,8),fog,1.8);segment(pt(10,0),pt(100,0),fog,1.8);
+    const limit=10+90*ease(.15,3.45,e);
+    for(let i=0;i<2;i++){
+      const color=i?cyan:gold,y=326+i*295,L=i?10:20,values=curves.map(row=>row[i+1]);
+      const mv=values[L-10].toFixed(2);
+      type([88,y],i?"Kitaev spin liquid":"Paired chiral spin liquid",40,color,650);
+      type([88,y+124],mv+" nV",99,ice,650);
+      type([90,y+187],i?"10 nm    ·    1.65 K    ·    0.35 T":"20 nm    ·    7 K    ·    1 T",33,fog);
+      const q=[];
+      for(let j=10;j<=limit;j++)q.push(pt(j,values[j-10]));
+      const j=floor(limit);
+      if(j<100)q.push(pt(limit,mix(values[j-10],values[j-9],frac(limit))));
+      line(q,fade(color,.14),14);line(q,color,5.2);dot(q[q.length-1],5.3,color);
+      if(limit>=L){
+        const a=pt(L,values[L-10]);glow(a,34,color,.65);dot(a,11,color);dot(a,5.4,ink);type(add(a,24,-10),mv,30,color,650);
+      }
+    }
+    if(e<4.7)caption("The calculated voltage falls as the distance between the strips increases.","",ease(4.7,4.3,e));
+    else caption("The signal requires mobile vortices and a correlation between","the direction of a crossing and the change in vison number.",ease(4.7,5.1,e));
+  }
+
+  const chapters=[
+    [0,"The device",opening],[6.5,"Vortex and vison",closeup],[18.5,"Current drive",drive],
+    [26.5,"A vison left behind",pinned],[32.5,"Two edge processes",channels],
+    [41.5,"Neutral transport",diffusion],[51.5,"The right strip",receiving],
+    [62.5,"One transfer",transfer],[77.5,"Voltage pulses",readout],[85.5,"Chiral model",chiral],
+    [93.5,"Reflecting cut",control],[100.5,"Voltage estimates",chart]
+  ];
+  const duration=110.5;
+  function draw(time,short=false){
+    t=max(0,min(short?15:duration,time));spoken="";
+    g.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    g.globalAlpha=1;g.lineCap=g.lineJoin="round";
+    background();
+    let i=0;
+    if(short)transfer(t,true);
+    else {
+      while(i+1<chapters.length&&t>=chapters[i+1][0])i++;
+      const [start,,scene]=chapters[i],end=i+1<chapters.length?chapters[i+1][0]:duration;
+      scene(t-start);
+      const f=max(start>0?ease(start+.27,start,t):0,end<duration?ease(end-.27,end,t):0);
+      if(f>0){g.fillStyle=fade(ink,f);g.fillRect(0,0,W,H)}
+    }
+    return {index:i,caption:spoken};
+  }
+  return {chapters,duration,draw};
+}
+
+
+const el=id=>document.getElementById(id);
+const movie=makeFilm(el("film")), player=el("player"), seek=el("seek"), selector=el("scene");
+const opts=new URLSearchParams(location.search), reduce=matchMedia("(prefers-reduced-motion: reduce)");
+let short=opts.get("mode")==="loop", playing=opts.get("paused")!=="1"&&!reduce.matches;
+let visible=true, seeking=false, position=0, request=0, last=0, lastPaint=-Infinity;
+const length=()=>short?15:movie.duration;
+const stamp=seconds=>Math.floor(seconds/60)+":"+String(Math.floor(seconds%60)).padStart(2,"0");
+const timeLimit=()=>Math.ceil(length());
+for(const [start,name] of movie.chapters){
+  const opt=document.createElement("option");opt.textContent=name;opt.value=start;selector.append(opt);
+}
+function syncControls(){
+  const action=playing?"Pause":"Play";
+  el("play").setAttribute("aria-label",action);el("play").title=action;
+  el("symbol").setAttribute("d",playing?"M5 3h5v18H5zM14 3h5v18h-5z":"M6 3l15 9L6 21z");
+  el("mode").setAttribute("aria-pressed",String(short));
+  el("mode").title=short?"Show the full animation":"Show the 15-second transfer loop";
+  el("modeText").textContent=short?"Full film":"15 s loop";el("scenePicker").hidden=short;
+  el("duration").textContent=stamp(timeLimit());seek.max=String(length());
+}
+function paint(){
+  const record=movie.draw(position,short);
+  if(!short&&selector.selectedIndex!==record.index)selector.selectedIndex=record.index;
+  if(el("caption").textContent!==record.caption)el("caption").textContent=record.caption;
+  seek.value=position;seek.style.setProperty("--pos",(position/length()*100)+"%");
+  const label=stamp(position===length()?timeLimit():position);
+  seek.setAttribute("aria-valuetext",label+" of "+stamp(timeLimit()));
+  if(el("now").textContent!==label)el("now").textContent=label;
+}
+function jump(to){
+  position=Math.min(length(),Math.max(0,to));last=0;paint();
+}
+function resize(){
+  const c=el("film");
+  const width=Math.min(1920,Math.max(320,Math.round(c.getBoundingClientRect().width*(window.devicePixelRatio||1))));
+  if(c.width!==width){c.width=width;c.height=Math.round(width*9/16)}
+  paint();
+}
+function canRun(){return playing && visible && !document.hidden && !seeking}
+function tick(ms){
+  request=0;
+  if(!canRun())return;
+  if(last)position+=Math.max(0,ms-last)/1000;
+  last=ms;
+  if(position>=length()){
+    if(!short&&opts.get("repeat")==="0"){
+      playing=false;position=length();paint();syncControls();return;
+    }
+    position%=length();
+  }
+  // Animation time is independent of screen refresh rate.
+  if(ms-lastPaint>=32){paint();lastPaint=ms}
+  request=requestAnimationFrame(tick);
+}
+function schedule(){
+  last=0;
+  if(request)cancelAnimationFrame(request);
+  request=canRun()?requestAnimationFrame(tick):0;
+}
+function toggle(){
+  playing=!playing;if(playing&&position>=length())position=0;
+  syncControls();schedule();
+}
+el("play").onclick=toggle;
+el("film").onclick=()=>{player.focus({preventScroll:true});toggle()};
+el("mode").onclick=()=>{short=!short;syncControls();jump(0);schedule()};
+selector.onchange=()=>{jump(Number(selector.value)+.28);schedule()};
+seek.addEventListener("pointerdown",()=>{seeking=true;schedule()});
+function endSeek(){if(seeking){seeking=false;schedule()}}
+for(const e of ["pointerup","pointercancel","lostpointercapture"])window.addEventListener(e,endSeek);
+seek.oninput=()=>jump(Number(seek.value));
+seek.onchange=endSeek;
+player.addEventListener("keydown",ev=>{
+  if(ev.target.matches("input,button,select")||ev.ctrlKey||ev.altKey||ev.metaKey)return;
+  if(ev.key===" ")toggle();
+  else if(ev.key==="ArrowRight")jump(position+5);
+  else if(ev.key==="ArrowLeft")jump(position-5);
+  else if(ev.key==="Home")jump(0);
+  else if(ev.key==="End"){playing=false;syncControls();schedule();jump(length())}
+  else return;
+  ev.preventDefault();
+});
+function updateScreen(){
+  const expanded=Boolean(document.fullscreenElement||document.webkitFullscreenElement);
+  const name=expanded?"Exit full screen":"Full screen";
+  el("expand").setAttribute("aria-label",name);el("expand").title=name;resize();
+}
+el("expand").onclick=async()=>{
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else await (player.requestFullscreen||player.webkitRequestFullscreen).call(player);
+  } catch {
+    if(window.self!==window.top)window.open(location.pathname+"?t="+position.toFixed(2)+(short?"&mode=loop":""),"_blank","noopener");
+  }
+};
+if(!player.requestFullscreen&&!player.webkitRequestFullscreen&&window.top===window.self)el("expand").hidden=true;
+document.addEventListener("fullscreenchange",updateScreen);
+document.addEventListener("webkitfullscreenchange",updateScreen);
+document.addEventListener("visibilitychange",schedule);
+window.addEventListener("resize",resize);
+if("ResizeObserver" in window)new ResizeObserver(resize).observe(player);
+if("IntersectionObserver" in window)new IntersectionObserver(entries=>{
+  visible=entries[0].isIntersecting;schedule();
+}).observe(player);
+if(reduce.addEventListener)reduce.addEventListener("change",ev=>{
+  if(ev.matches){playing=false;syncControls();schedule()}
+});
+syncControls();
+position=Math.min(length(),Math.max(0,Number(opts.get("t"))||0));
+resize();schedule();
+})();
+</script>
+</body>
+</html>
